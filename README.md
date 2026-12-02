@@ -4,7 +4,7 @@
 [![Deploy: GitHub Pages](https://img.shields.io/badge/Deploy-GitHub%20Pages-blue)](https://pages.github.com/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]()
 
-**English** · [简体中文](./README.zh-CN.md)
+**English** 
 
 > A **single-file, zero-config, mobile-first** personal digital business card. Opens instantly when scanned (NFC), fully optimized for iOS / Android, with a glassmorphism style and customizable colors.
 
