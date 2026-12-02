@@ -1,7 +1,7 @@
 {
-  "name": "Digital Card · 电子名片",
-  "short_name": "Digital Card",
-  "description": "Personal digital business card / NFC landing page",
+  "name": "Alexander Liss · Digital Card",
+  "short_name": "Alexander",
+  "description": "Realtor @ Property Hub · Buy, Sell, Invest · Honest guidance. Investor Friendly",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

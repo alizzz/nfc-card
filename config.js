@@ -20,7 +20,7 @@ window.CARD_CONFIG = {
     firstName:   "Alexander",
     lastName:    "Liss",
     organization:"Property Hub",
-    title:       "Realtor @ Property Hub",
+    title:       "Realtor",
     phone:       "(941) 284-8365",
     email:       "info@almirarealty.com",
     website:     "https://www.almirarealty.com",
@@ -28,9 +28,9 @@ window.CARD_CONFIG = {
   },
 
   socials: [
-    { platform: "phone", url: "https://www.linkedin.com/in/alexander-liss/", label: "9412848365" },
+    { platform: "phone", url: "#", label: "(941) 284 8365" },
     { platform: "mail", url: "mailto:alex@almirarealty.com", label: "Mail" },
-    { platform: "website", url: "#", label: "almirarealty.com" }
+    { platform: "website", url: "https://almirarealty.com", label: "almirarealty.com" }
   ],
 
   footer: {
