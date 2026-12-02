@@ -1,41 +1,42 @@
 <!DOCTYPE html>
 <!--
   ============================================================================
-  Personal Digital Card / NFC Landing Page  ·  个人电子名片 / NFC 落地页
+  Personal Digital Card / NFC Landing Page
   ----------------------------------------------------------------------------
-  ✦ Single-file template (HTML + inline CSS + inline JS). No build step.
-  ✦ Deploy: just upload this file to GitHub Pages (or any static host).
-  ✦ Customize: edit ONLY the `CARD_CONFIG` object at the top of <script>.
-  ✦ 模板化: 只修改下方 <script> 中的 CARD_CONFIG 即可,无需改动其它代码。
+  * Single-file template (HTML + inline CSS + inline JS). No build step.
+  * Deploy: just upload this file to GitHub Pages (or any static host).
+  * Customize: edit the CARD_CONFIG object in config.js.
   ============================================================================
 -->
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
 
-  <!-- Mobile-first viewport. viewport-fit=cover 适配刘海屏安全区 -->
+  <!-- Mobile-first viewport. viewport-fit=cover handles notched-screen safe areas -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <!--
-    ⚠️ OG / 社交分享标签 (Static metadata for link previews)
-    说明: 搜索引擎与微信/Telegram 等爬虫不会执行 JS,因此这些标签需要手动填写。
-    部署前请替换下面 title / description / image 为你的真实信息。
-    (脚本运行后也会尝试用 CARD_CONFIG 动态更新,但静态值才是爬虫读取的来源。)
+    OG / social sharing tags (static metadata for link previews)
+    Search engine and WeChat/Telegram crawlers do not run JS, so these tags must be
+    filled in by hand. Replace title / description / image below with your real info
+    before deploying. (The script also tries to update the title from CARD_CONFIG,
+    but the static values are what crawlers read.)
   -->
-  <title>Hairuo Liu · Digital Card</title>
-  <meta name="description" content="Ex-Amazon in Ads · 6+ Years · AWS Certified Solutions Architect · Software & Hardware Product Maker" />
-  <meta property="og:title" content="Hairuo Liu · Digital Card" />
-  <meta property="og:description" content="Ex-Amazon in Ads · 6+ Years · AWS Certified Solutions Architect · Software & Hardware Product Maker" />
+  <title>Alexander Liss · Digital Card</title>
+  <meta name="description" content="Realtor. SW Florida" />
+  <meta property="og:title" content="Alexander Liss · Digital Card" />
+  <meta property="og:description" content="Realtor. Buy, Sell, Invest. Honest guidance. Investor Friendly" />
   <meta property="og:type" content="profile" />
-  <meta property="og:image" content="https://hairuoliu.github.io/nfc-card/avatar.png" />
+  <meta property="og:image" content="https://almirarealty.com/card/avatar.png" />
 
-  <!-- FontAwesome CDN (图标库,含品牌图标) -->
+  <!-- FontAwesome CDN (icon library, includes brand icons) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!--
-    📲 PWA / 添加到主屏幕 (Add to Home Screen)
-    Safari: 分享 → 添加到主屏幕;  Android Chrome: 浏览器菜单 → 安装应用。
-    图标来自仓库里的 icon-*.png (由 avatar.png 生成) —— 换头像时记得同步替换图标。
+    PWA / Add to Home Screen
+    Safari: Share → Add to Home Screen.  Android Chrome: browser menu → Install app.
+    Icons come from icon-*.png in the repo (generated from avatar.png) —
+    remember to replace the icons whenever you change the avatar.
   -->
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -45,21 +46,23 @@
   <meta name="apple-mobile-web-app-title" content="Digital Card" />
   <meta name="theme-color" content="#0d0d0d" />
 
-  <!-- QR 码生成库 (名片页"扫一扫"按钮用) -->
+  <!-- QR code library (used by the card's QR button) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
     /* ======================================================================
-       THEME TOKENS  ·  主题变量
-       这些变量会被 JS 根据 CARD_CONFIG.theme 动态覆盖,
-       你也可以直接在这里硬编码修改。
+       THEME TOKENS
+       These variables are overridden by JS from CARD_CONFIG.theme,
+       or you can hard-code changes here.
        ====================================================================== */
     :root {
-      --gradient-start: #0d0d0d;   /* 背景渐变起始色 (overridden by JS) */
-      --gradient-end:   #2a2300;   /* 背景渐变结束色 (overridden by JS) */
-      --accent:         #FFB800;   /* 主按钮背景色 (overridden by JS)    */
-      /* 注意: 0.10 -> 0.05。玻璃提亮越强, 卡片内外色差越明显(尤其纯渐变背景上),
-         手机截图里"卡片底下发灰不统一"就是这个物理现象。降到 5% 几乎贴合底色但仍留一点玻璃感 */
+      --gradient-start: #0d0d0d;   /* background gradient start (overridden by JS) */
+      --gradient-end:   #2a2300;   /* background gradient end (overridden by JS)   */
+      --accent:         #FFB800;   /* primary button color (overridden by JS)      */
+      /* Note: 0.10 -> 0.05. The stronger the glass brightening, the bigger the color
+         difference between the card and its surroundings (especially on a plain
+         gradient). The "grayish card on phone screenshots" look comes from this.
+         5% nearly matches the background while keeping a hint of glass. */
       --glass-bg:       rgba(255, 255, 255, 0.05);
       --glass-border:   rgba(255, 255, 255, 0.22);
       --text:           rgba(255, 255, 255, 0.96);
@@ -70,20 +73,22 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; }
 
-    /* iOS standalone 防白条: html 画布必须有深色底 —— 冷启动时 iOS 视口计算偏小,
-       body 未铺满的区域会露出画布底色 (不设就是纯白); 顺带禁掉橡皮筋回弹露底 */
+    /* Prevents a white strip in iOS standalone mode: the html canvas needs a dark base.
+       On cold start iOS computes a slightly short viewport, and any area the body
+       doesn't cover shows the canvas color (pure white if unset). Also disables
+       rubber-band bounce revealing the canvas. */
     html {
       background: var(--gradient-end);
       overscroll-behavior-y: none;
     }
 
-    /* ---- Body: 渐变背景 + 居中布局 ---- */
+    /* ---- Body: gradient background + centered layout ---- */
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
-      /* 注意: 这里不要用 background-attachment: fixed —— iOS standalone 下渲染异常,
-         会在底部露出白色条带 (滚动一次才恢复) */
+      /* Note: do not use background-attachment: fixed here. It renders incorrectly in
+         iOS standalone mode and shows a white strip at the bottom until you scroll. */
       color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
@@ -91,17 +96,18 @@
       align-items: center;
       justify-content: center;
       padding: 24px 18px;
-      /* 适配 iOS 安全区 (刘海/底部 home 指示条) */
+      /* iOS safe areas (notch / bottom home indicator) */
       padding-top: calc(24px + env(safe-area-inset-top));
       padding-bottom: calc(24px + env(safe-area-inset-bottom));
     }
 
-    /* ---- Glassmorphic 主卡片 ---- */
+    /* ---- Glassmorphic main card ---- */
     .card {
       width: 100%;
       max-width: 430px;
       background: var(--glass-bg);
-      /* 模糊 22px -> 14px: 同样是为了缩小卡片内外色差, 同时保留轻微毛玻璃质感 */
+      /* Blur 22px -> 14px: also reduces the color difference inside/outside the card
+         while keeping a light frosted-glass feel */
       backdrop-filter: blur(14px) saturate(160%);
       -webkit-backdrop-filter: blur(14px) saturate(160%);
       border: 1px solid var(--glass-border);
@@ -109,7 +115,7 @@
       box-shadow: 0 20px 50px rgba(13, 13, 13, 0.35);
       padding: 34px 26px 28px;
       text-align: center;
-      /* 容器只做轻淡入; 内容元素各自 stagger 上滑 (见下方 stagger 组) */
+      /* The container only fades in lightly; content elements slide up in a stagger */
       animation: cardFade 0.5s ease-out both;
     }
     @keyframes cardFade { from { opacity: 0; } to { opacity: 1; } }
@@ -117,8 +123,8 @@
       from { opacity: 0; transform: translateY(14px); }
       to   { opacity: 1; transform: translateY(0); }
     }
-    /* 入场 stagger: 头像 -> 姓名 -> 头衔 -> 简介 -> 主按钮 -> 社交 -> 底部,
-       逐级 80ms 递进, 视线自然从人脸滑向行动按钮 */
+    /* Entrance stagger: avatar -> name -> title -> bio -> primary button -> socials -> footer,
+       80ms apart, so the eye slides naturally from the face to the call-to-action */
     .avatar, .name, .title, .bio, .btn-primary, .socials, .footer {
       animation: fadeUp 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
     }
@@ -130,9 +136,10 @@
     .socials     { animation-delay: 0.52s; }
     .footer      { animation-delay: 0.60s; }
 
-    /* ---- 头像 / Avatar ---- */
-    /* 头像: 104 -> 112px (约卡宽 1/3, 人脸是 3 秒记忆第一锚点);
-       光晕 6px 改为 1.5px 细金环, 视觉重量从装饰让回人脸本身 */
+    /* ---- Avatar ---- */
+    /* Avatar: 104 -> 112px (about 1/3 of the card width; the face is the first anchor
+       in a 3-second impression). The 6px glow became a 1.5px thin gold ring, giving
+       visual weight back to the face itself. */
     .avatar {
       width: 112px; height: 112px;
       border-radius: 50%;
@@ -146,21 +153,21 @@
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* ---- 文字信息 ---- */
-    /* 姓名: 24 -> 28px + 字距; 长名字在窄屏自动换行, 不溢出 */
+    /* ---- Text ---- */
+    /* Name: 24 -> 28px + letter spacing; long names wrap on narrow screens instead of overflowing */
     .name {
       font-size: 28px; font-weight: 700; letter-spacing: 0.02em;
       line-height: 1.2; margin-bottom: 12px;
       overflow-wrap: break-word; word-break: break-word;
     }
-    /* 姓名下方金色渐变细分隔线 (红点方案: 名字下 32px 金线, 随主题色联动) */
+    /* Thin gold gradient divider under the name (32px gold line, follows the theme color) */
     .name::after {
       content: ""; display: block;
       width: 32px; height: 2px; border-radius: 1px;
       margin: 10px auto 0;
       background: linear-gradient(90deg, transparent, var(--accent), transparent);
     }
-    /* 头衔/简介: 长段文字优先换行, 左右各留 4px 余量防止贴边 */
+    /* Title/bio: long text wraps first, with 4px side margins to avoid touching the edges */
     .title {
       font-size: 14px; line-height: 1.45; color: var(--text-dim);
       margin-bottom: 14px; font-weight: 500;
@@ -172,10 +179,10 @@
       margin-bottom: 22px; padding: 0 4px;
       overflow-wrap: break-word; word-break: break-word;
     }
-    .bio-line { display: block; overflow-wrap: break-word; word-break: break-word; }  /* 每段简介独立成行 */
-    .bio-line + .bio-line { margin-top: 5px; }    /* 段间留白 */
+    .bio-line { display: block; overflow-wrap: break-word; word-break: break-word; }  /* each bio segment on its own line */
+    .bio-line + .bio-line { margin-top: 5px; }    /* spacing between segments */
 
-    /* ---- 主按钮 (保存通讯录) ---- */
+    /* ---- Primary button (save contact) ---- */
     .btn-primary {
       display: flex; align-items: center; justify-content: center; gap: 9px;
       width: 100%; padding: 15px; border: none; border-radius: 16px;
@@ -185,18 +192,20 @@
       box-shadow: 0 8px 20px rgba(13, 13, 13, 0.25);
     }
     .btn-primary:hover  { filter: brightness(0.94); box-shadow: 0 10px 26px rgba(13, 13, 13, 0.3); }
-    .btn-primary:active { transform: scale(0.96); }   /* 点击缩放反馈 */
+    .btn-primary:active { transform: scale(0.96); }   /* press scale feedback */
 
-    /* ---- 社交按钮组 / Count-driven equal-width socials ----
-       实际渲染几个平台就分几列 (--social-count 由 renderSocials 写入),
-       每列 1fr 等比例均分容器宽度; 没填内容的条目不渲染、不占位; 0 个时容器整体隐藏。 */
+    /* ---- Social buttons: count-driven, equal width ----
+       As many columns as platforms actually rendered (--social-count is written by
+       renderSocials). Each column is 1fr, splitting the container width evenly.
+       Entries without content are not rendered and take no space; with 0 entries
+       the whole container is hidden. */
     .socials {
       display: grid;
       grid-template-columns: repeat(var(--social-count, 1), minmax(0, 1fr));
       gap: 10px;
       margin: 24px 0 6px;
     }
-    /* 作者样式 display:grid/flex 会盖过 UA 的 [hidden], 必须显式声明 */
+    /* Author styles with display:grid/flex override the UA's [hidden], so declare it explicitly */
     .socials[hidden], .modal-overlay[hidden] { display: none; }
     .social-btn {
       width: min(54px, 100%); aspect-ratio: 1; height: auto;
@@ -208,13 +217,13 @@
       cursor: pointer;
       transition: transform 0.15s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
     }
-    /* 悬停/点击时显示品牌色 */
+    /* Show the brand color on hover/press */
     .social-btn:hover  { background: var(--brand); color: #fff; box-shadow: 0 8px 18px rgba(13, 13, 13, 0.3); }
     .social-btn:active { transform: scale(0.9); }
 
-    /* ---- 底部联系方式 ---- */
+    /* ---- Footer contact info ---- */
     .footer {
-      margin-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.22);   /* 与 --glass-border 同级 */
+      margin-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.22);   /* same level as --glass-border */
       padding-top: 16px; display: flex; flex-direction: column; gap: 10px;
     }
     .footer-row {
@@ -224,7 +233,7 @@
     .footer-row i { font-size: 14px; }
     .footer-row:active { color: #fff; }
 
-    /* ---- 底部三个次要操作 (三列网格: 图标在上 + 小字在下, 触摸目标 ≥64px) ---- */
+    /* ---- Three secondary actions (3-column grid: icon on top + small label below, touch target >= 64px) ---- */
     .share-row {
       margin-top: 14px;
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
@@ -241,7 +250,7 @@
     .share-btn:hover  { background: rgba(255, 255, 255, 0.20); }
     .share-btn:active { transform: scale(0.95); }
 
-    /* ---- 微信弹窗 / WeChat Modal ---- */
+    /* ---- WeChat modal ---- */
     .modal-overlay {
       position: fixed; inset: 0;
       background: rgba(13, 13, 13, 0.55);
@@ -269,9 +278,10 @@
     }
     .modal h3 { font-size: 17px; margin-bottom: 14px; }
     .modal-qr { width: 180px; height: 180px; object-fit: contain; margin: 0 auto 12px; border-radius: 12px; }
-    /* ---- 微信二维码显示视窗 ----
-       图片已物理裁剪为纯二维码本体 (680x680, 去掉原图上方头像/地区 + 下方提示文字),
-       这里直接放大显示整张图 (210x210, 比原 180px +17%), object-fit contain 保证不变形。 */
+    /* ---- WeChat QR display window ----
+       The image is physically cropped to just the QR code (680x680, with the avatar/region
+       above and the hint text below removed). It is shown whole here at 210x210 (+17% over
+       the old 180px); object-fit: contain keeps it undistorted. */
     .modal-qr-crop {
       width: 210px; height: 210px; overflow: hidden;
       margin: 0 auto 12px; border-radius: 12px; background: #fff;
@@ -293,7 +303,7 @@
     .modal-btn:hover  { filter: brightness(0.95); }
     .modal-btn:active { transform: scale(0.96); }
 
-    /* ---- Toast 轻提示 ---- */
+    /* ---- Toast ---- */
     .toast {
       position: fixed; left: 50%;
       bottom: calc(28px + env(safe-area-inset-bottom));
@@ -306,16 +316,16 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* ---- 顶部"添加到主屏幕"提示 (仅移动端, 悬浮胶囊, 5 秒后淡出上滑消失) ---- */
+    /* ---- Top "Add to Home Screen" hint (mobile only, floating pill, fades up and away after 5 seconds) ---- */
     .install-hint {
       position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px);
       left: 50%; z-index: 80;
       display: inline-flex; align-items: center; gap: 8px;
       max-width: calc(100vw - 32px); white-space: nowrap;
       padding: 8px 16px 8px 9px; border-radius: 999px;
-      background: rgba(13, 13, 13, 0.80);   /* 暖黑, 从 gradient-start 派生, 与背景同族 -> 消除冷灰色差 */
+      background: rgba(13, 13, 13, 0.80);   /* warm black derived from gradient-start, same family as the background -> no cool-gray mismatch */
       backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
-      border: 1px solid rgba(255, 184, 0, 0.22);   /* 金边弱化, 唯一强调色留给主 CTA */
+      border: 1px solid rgba(255, 184, 0, 0.22);   /* softened gold border; the one accent color is saved for the main CTA */
       box-shadow: 0 10px 28px rgba(13, 13, 13, 0.45);
       color: var(--text); font-size: 13px; font-weight: 600; letter-spacing: 0.2px;
       pointer-events: none;
@@ -336,85 +346,59 @@
       60%  { box-shadow: 0 0 0 7px rgba(255, 184, 0, 0); }
       100% { box-shadow: 0 0 0 1px rgba(255, 184, 0, 0.4); }
     }
-
-    /* ---- 语言切换悬浮按钮 / Language toggle (bottom-right) ---- */
-    .lang-toggle {
-      position: fixed;
-      right: calc(16px + env(safe-area-inset-right));
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      z-index: 70;
-      width: 52px; height: 52px; border-radius: 50%;
-      border: 1px solid var(--glass-border);
-      background: rgba(13, 13, 13, 0.55);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      color: var(--text); font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 1px;
-      transition: transform 0.15s ease, background 0.25s ease;
-      box-shadow: 0 6px 18px rgba(13, 13, 13, 0.35);
-    }
-    .lang-toggle i { font-size: 10px; opacity: 0.8; }
-    .lang-toggle:active { transform: scale(0.9); }
-    .lang-toggle:hover { background: rgba(13, 13, 13, 0.7); }
   </style>
 </head>
 
 <body>
-  <!-- ===================== 顶部安装提示 / Install hint (mobile only) ===================== -->
+  <!-- ===================== Install hint (mobile only) ===================== -->
   <div class="install-hint" id="installHint" role="status">
     <span class="install-hint__icon"><i class="fa-solid fa-share-nodes" id="installHintIcon"></i></span>
-    <span id="installHintText">Safari：点分享 →「添加到主屏幕」</span>
+    <span id="installHintText">Safari: tap Share → Add to Home Screen</span>
   </div>
 
-  <!-- ===================== 主卡片 / Main Card ===================== -->
+  <!-- ===================== Main Card ===================== -->
   <main class="card" id="card">
-    <!-- 头像 (由 JS 根据 CARD_CONFIG.avatar 渲染) -->
+    <!-- Avatar (rendered by JS from CARD_CONFIG.avatar) -->
     <div class="avatar" id="avatar"></div>
 
-    <!-- 姓名 / 头衔 / 简介 -->
+    <!-- Name / title / bio -->
     <h1 class="name"  id="name"></h1>
     <p  class="title" id="title"></p>
     <p  class="bio"   id="bio"></p>
 
-    <!-- 一键保存通讯录 -->
+    <!-- One-tap save to contacts -->
     <button class="btn-primary" id="saveContact">
       <i class="fa-solid fa-address-card"></i>
-      <span id="saveContactText" data-i18n="save">保存到通讯录</span>
+      <span id="saveContactText" data-i18n="save">Save Contact</span>
     </button>
 
-    <!-- 社交按钮 (由 JS 根据 CARD_CONFIG.socials 渲染) -->
+    <!-- Social buttons (rendered by JS from CARD_CONFIG.socials) -->
     <nav class="socials" id="socials" aria-label="Social links"></nav>
 
-    <!-- 底部联系方式 + 分享 -->
+    <!-- Footer contact info + sharing -->
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <!-- ===================== 微信弹窗 / WeChat Modal ===================== -->
+  <!-- ===================== WeChat Modal ===================== -->
   <div class="modal-overlay" id="wechatModal" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true">
       <button class="modal-close" id="modalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       <div class="modal-icon"><i class="fa-brands fa-weixin"></i></div>
-      <h3 id="wechatModalTitle" data-i18n="wechatTitle">微信</h3>
+      <h3 id="wechatModalTitle" data-i18n="wechatTitle">Contact</h3>
       <div id="qrContainer"></div>
       <p class="modal-wechat-id" id="wechatIdText"></p>
-      <button class="modal-btn" id="copyWechatBtn" data-i18n="copyId">复制微信号</button>
+      <button class="modal-btn" id="copyWechatBtn" data-i18n="copyId">Copy ID</button>
     </div>
   </div>
 
-  <!-- ===================== 语言切换 / Language toggle ===================== -->
-  <button class="lang-toggle" id="langToggle" aria-label="Switch language / 切换语言">
-    <i class="fa-solid fa-language"></i>
-    <span id="langToggleLabel">EN</span>
-  </button>
-
-  <!-- ===================== QR 码弹窗 / QR Modal ===================== -->
+  <!-- ===================== QR Modal ===================== -->
   <div class="modal-overlay" id="qrModal" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true">
       <button class="modal-close" id="qrModalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       <div class="modal-icon" style="background:var(--accent);color:#1a1a1a"><i class="fa-solid fa-qrcode"></i></div>
-      <h3 data-i18n="qrTitle">我的名片二维码</h3>
+      <h3 data-i18n="qrTitle">My card QR code</h3>
       <div id="qrCodeBox" style="display:flex;justify-content:center;margin-bottom:12px;"></div>
-      <p class="modal-wechat-id" data-i18n="qrHint" style="margin-bottom:0;">对准二维码扫一扫，即可打开这张名片</p>
+      <p class="modal-wechat-id" data-i18n="qrHint" style="margin-bottom:0;">Point the camera at the QR code to open this card</p>
     </div>
   </div>
 
@@ -424,12 +408,14 @@
   <script src="config.js"></script>
   <script>
   /* ======================================================================
-     ⛟ CARD_CONFIG 已抽离到独立文件 config.js (小白只需改那一个文件!)
+     CARD_CONFIG now lives in a separate file, config.js (beginners only need to edit that one file!)
      ----------------------------------------------------------------------
-     👉 修改内容请编辑仓库里的 config.js, 不要改本文件 index.html。
-        index.html 会自动读取 config.js 里的 window.CARD_CONFIG。
-        若 config.js 缺失, 下方提供"最小默认配置", 页面仍可渲染不报错。
-        💡 不会写代码? 打开仓库里的 editor.html 可视化编辑器, 填表即可生成。
+     To change content, edit config.js in the repo, not this file (index.html).
+        index.html automatically reads window.CARD_CONFIG from config.js.
+        If config.js is missing, a minimal default config below is used so the
+        page still renders without errors.
+        Don't write code? Open editor.html in the repo, a visual editor: fill
+        in the form and it generates the config.
      ====================================================================== */
   const CARD_CONFIG = window.CARD_CONFIG || {
     name: "Your Name",
@@ -449,36 +435,16 @@
 
 
   /* ======================================================================
-     ⛟ 以下为逻辑代码,一般无需修改 / Logic below — usually no need to edit.
+     Logic below — usually no need to edit.
      ====================================================================== */
 
-  // ---------- 界面多语言 / UI i18n (EN / 中文) ----------
-  // 界面文案双语切换; 名片内容(name/title/bio 等)来自 CARD_CONFIG, 不参与翻译。
+  // ---------- UI text ----------
+  // UI strings; card content (name/title/bio, etc.) comes from CARD_CONFIG.
   const I18N = {
-    zh: {
-      save: "保存到通讯录",
-      wechatTitle: "微信",
-      copyId: "复制微信号",
-      qrPlaceholder: "在 CARD_CONFIG 中填写 qrImage 即可显示二维码",
-      toastIdCopied: "已复制微信号",
-      toastCopyFail: "复制失败,请手动复制",
-      toastSaved: "名片已保存",
-      toastLinkCopied: "链接已复制",
-      toastLinkFail: "复制失败,请手动复制地址",
-      installHintIOS: "Safari：点分享 →「添加到主屏幕」",
-      installHintAndroid: "Chrome：菜单 ⋮ →「添加到主屏幕」",
-      shareLink: "分享名片",
-      sendVcf: "发我名片",
-      qrLabel: "二维码",
-      qrTitle: "我的名片二维码",
-      qrHint: "对准二维码扫一扫，即可打开这张名片",
-      ariaShare: "把这张名片的网址链接分享给他人",
-      ariaVcf: "把我的联系方式以名片文件发送给对方，可直接存入通讯录",
-      ariaQr: "打开二维码，供对方扫码查看我的名片"
-    },
     en: {
       save: "Save Contact",
-      // 英文态不提供微信入口 (弹窗由 applyI18n 隐藏); 以下仅作隐藏态兜底文案, 不含 WeChat 字样
+      // The WeChat entry is not offered (the modal is hidden by applyI18n); these are
+      // fallback strings only and contain no WeChat wording
       wechatTitle: "Contact",
       copyId: "Copy ID",
       qrPlaceholder: "Set qrImage in CARD_CONFIG to show your QR code",
@@ -500,66 +466,43 @@
     }
   };
 
-  // 当前语言: localStorage 记忆 > 默认英文 (国际化优先, 与编辑器一致)
-  let LANG = lsGet("nfc_card_lang");
-  if (LANG !== "zh" && LANG !== "en") {
-    LANG = "en";
-  }
-  // 平台识别: iOS 走 Safari 分享步骤, 其他(Android 等)走 Chrome 菜单步骤
+  // Platform detection: iOS gets the Safari share steps, everything else (Android etc.) gets the Chrome menu steps
   const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  function t(key) { return (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key] || key; }
+  function t(key) { return I18N.en[key] || key; }
 
   function applyI18n() {
-    document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+    document.documentElement.lang = "en";
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.getAttribute("data-i18n");
-      if (I18N[LANG][key] !== undefined) el.textContent = t(key);
+      if (I18N.en[key] !== undefined) el.textContent = t(key);
     });
     document.querySelectorAll("[data-i18n-aria]").forEach(el => {
       const key = el.getAttribute("data-i18n-aria");
-      if (I18N[LANG][key] !== undefined) el.setAttribute("aria-label", t(key));
+      if (I18N.en[key] !== undefined) el.setAttribute("aria-label", t(key));
     });
-    document.getElementById("langToggleLabel").textContent = LANG === "zh" ? "EN" : "中文";
-    // 安装提示: 按平台显示对应浏览器的具体步骤 (图标也随之切换)
+    // Install hint: show the platform-specific browser steps (the icon changes too)
     const hintText = document.getElementById("installHintText");
     if (hintText) hintText.textContent = t(IS_IOS ? "installHintIOS" : "installHintAndroid");
     const hintIcon = document.getElementById("installHintIcon");
     if (hintIcon) hintIcon.className = IS_IOS ? "fa-solid fa-share-nodes" : "fa-solid fa-ellipsis-v";
-    // 英文界面面向海外用户: 微信弹窗彻底禁用, 避免任何 WeChat 入口 / 字样露出
+    // The English UI targets an international audience: the WeChat modal is fully
+    // disabled so no WeChat entry or wording is exposed
     const wechatModal = document.getElementById("wechatModal");
-    if (wechatModal) wechatModal.hidden = (LANG === "en");
+    if (wechatModal) wechatModal.hidden = true;
   }
 
-  function setLang(lang) {
-    LANG = lang;
-    lsSet("nfc_card_lang", lang);
-    applyI18n();
-    // 语言切换后社交按钮必须重渲染: 英文态把微信入口换成 X
-    renderSocials();
-    // 已打开过的微信弹窗内容也需要刷新文案
-    const overlay = document.getElementById("wechatModal");
-    if (overlay.classList.contains("show")) {
-      // 简单处理: 关闭弹窗避免残留旧文案
-      closeWechatModal();
-    }
-  }
-
-  // ---------- 通用小工具 / Small shared helpers ----------
-  // 弹窗遮罩开关 (微信弹窗 / QR 弹窗共用)
+  // ---------- Small shared helpers ----------
+  // Overlay open/close (shared by the WeChat modal and the QR modal)
   function setOverlay(el, show) {
     el.classList.toggle("show", show);
     el.setAttribute("aria-hidden", show ? "false" : "true");
   }
-  // localStorage 安全包装 (隐私模式等极端环境不抛异常)
-  function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-  function lsSet(key, val) { try { localStorage.setItem(key, val); } catch (e) { /* ignore */ } }
-  // vCard 下载文件名 (downloadVCF / shareVCF 共用)
+  // vCard download file name (shared by downloadVCF / shareVCF)
   function getVcfFileName() {
     return (CARD_CONFIG.contact.lastName + CARD_CONFIG.contact.firstName || "contact") + ".vcf";
   }
 
-  // 社交平台元信息: 图标 (FontAwesome class) + 品牌色
-  // Social platform metadata: icon class + brand color
+  // Social platform metadata: icon (FontAwesome class) + brand color
   const SOCIAL_META = {
     linkedin:  { icon: "fa-brands fa-linkedin-in", color: "#0A66C2" },
     wechat:    { icon: "fa-brands fa-weixin",       color: "#07C160" },
@@ -574,7 +517,7 @@
     website:   { icon: "fa-solid fa-globe",         color: "#5F6368" }
   };
 
-  // ---------- 工具: Toast 提示 ----------
+  // ---------- Toast ----------
   let toastTimer = null;
   function showToast(msg) {
     const t = document.getElementById("toast");
@@ -584,13 +527,13 @@
     toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
   }
 
-  // ---------- 工具: 复制到剪贴板 ----------
+  // ---------- Copy to clipboard ----------
   async function copyText(text) {
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
       } else {
-        // 兼容非 HTTPS 环境 (如某些本地预览)
+        // Fallback for non-HTTPS environments (e.g. some local previews)
         const ta = document.createElement("textarea");
         ta.value = text;
         ta.style.position = "fixed";
@@ -606,22 +549,22 @@
     }
   }
 
-  // ---------- 应用主题 / Apply theme ----------
+  // ---------- Apply theme ----------
   function applyTheme() {
     const r = document.documentElement.style;
     r.setProperty("--gradient-start", CARD_CONFIG.theme.gradientStart);
     r.setProperty("--gradient-end",   CARD_CONFIG.theme.gradientEnd);
     r.setProperty("--accent",         CARD_CONFIG.theme.accent);
-    // 注意: og: 分享预览标签是静态的 (爬虫不执行 JS), 请直接编辑 <head> 里的 og: 标签。
+    // Note: the og: share-preview tags are static (crawlers don't run JS); edit the og: tags in <head> directly.
     document.title = CARD_CONFIG.name + " · Digital Card";
   }
 
-  // ---------- 渲染个人信息 / Render profile ----------
+  // ---------- Render profile ----------
   function renderProfile() {
     document.getElementById("name").textContent  = CARD_CONFIG.name;
     document.getElementById("title").textContent = CARD_CONFIG.title;
 
-    // 简介:按 "|" 拆分成多行,每段独立成行 (移动端更易读)
+    // Bio: split on "|" into multiple lines, each segment on its own line (easier to read on mobile)
     const bioEl = document.getElementById("bio");
     bioEl.innerHTML = "";
     CARD_CONFIG.bio
@@ -646,9 +589,10 @@
     }
   }
 
-  // ---------- 按语言分流 + 动态数量 / Language-aware, count-driven socials ----------
-  // 英文界面面向海外用户: 微信入口换成 X; 中文界面保持原样。
-  // 没填内容的条目一律不渲染 —— 填几个显示几个, 0 个则整个容器隐藏。
+  // ---------- Count-driven socials ----------
+  // The UI targets an international audience: the WeChat entry is replaced with X.
+  // Entries without content are never rendered — as many are shown as are filled in,
+  // and with 0 the whole container is hidden.
   const X_PROFILE_URL = "https://x.com/pmrcgh";
   function hasSocialContent(item) {
     if (item.platform === "wechat") return !!(item.wechatId || item.qrImage);
@@ -656,18 +600,17 @@
   }
   function getActiveSocials() {
     const list = (CARD_CONFIG.socials || []).filter(hasSocialContent);
-    if (LANG !== "en") return list;
     return list.map(item => item.platform === "wechat"
       ? { platform: "x", url: X_PROFILE_URL, label: "X" }
       : item);
   }
 
-  // ---------- 渲染社交按钮 / Render social buttons ----------
+  // ---------- Render social buttons ----------
   function renderSocials() {
     const container = document.getElementById("socials");
-    container.innerHTML = "";              // 语言切换时重渲染, 先清空
+    container.innerHTML = "";
     const list = getActiveSocials();
-    container.hidden = list.length === 0;  // 0 个: 不展示任何 logo
+    container.hidden = list.length === 0;  // 0 entries: show no logos at all
     container.style.setProperty("--social-count", String(Math.max(list.length, 1)));
     list.forEach(item => {
       const meta = SOCIAL_META[item.platform] || { icon: "fa-solid fa-link", color: "#888" };
@@ -688,7 +631,7 @@
     });
   }
 
-  // ---------- 渲染底部 / Render footer ----------
+  // ---------- Render footer ----------
   function renderFooter() {
     const footer = document.getElementById("footer");
     const c = CARD_CONFIG.contact;
@@ -720,7 +663,7 @@
     const shareRow = document.createElement("div");
     shareRow.className = "share-row";
 
-    // 按钮 1: 分享名片链接 (系统分享面板, 含 AirDrop / 微信等)
+    // Button 1: share the card link (system share sheet, including AirDrop etc.)
     const shareBtn = document.createElement("button");
     shareBtn.className = "share-btn";
     shareBtn.setAttribute("data-i18n-aria", "ariaShare");
@@ -729,7 +672,7 @@
     shareBtn.addEventListener("click", shareCard);
     shareRow.appendChild(shareBtn);
 
-    // 按钮 2: 发送 .vcf 名片文件 (Web Share Level 2, 可直接 AirDrop, 对方点开即存通讯录)
+    // Button 2: send the .vcf contact file (Web Share Level 2; can go straight over AirDrop, and the recipient taps to save it to contacts)
     const vcfBtn = document.createElement("button");
     vcfBtn.className = "share-btn";
     vcfBtn.setAttribute("data-i18n-aria", "ariaVcf");
@@ -738,7 +681,7 @@
     vcfBtn.addEventListener("click", shareVCF);
     shareRow.appendChild(vcfBtn);
 
-    // 按钮 3: 二维码 (没有 NFC 的场合扫码打开)
+    // Button 3: QR code (scan to open when there's no NFC)
     const qrBtn = document.createElement("button");
     qrBtn.className = "share-btn";
     qrBtn.setAttribute("data-i18n-aria", "ariaQr");
@@ -750,17 +693,17 @@
     footer.appendChild(shareRow);
   }
 
-  // ---------- 微信弹窗 / WeChat modal ----------
+  // ---------- WeChat modal ----------
   function openWechatModal(item) {
     const overlay = document.getElementById("wechatModal");
     const qrContainer = document.getElementById("qrContainer");
     const idText = document.getElementById("wechatIdText");
     const copyBtn = document.getElementById("copyWechatBtn");
 
-    // 二维码
+    // QR code
     qrContainer.innerHTML = "";
     if (item.qrImage) {
-      // 裁剪视窗: 只显示二维码本体 (CSS 负偏移裁掉原图上下的头像区/提示文字)
+      // Crop window: show only the QR code itself
       const crop = document.createElement("div");
       crop.className = "modal-qr-crop";
       const img = document.createElement("img");
@@ -775,9 +718,9 @@
       qrContainer.appendChild(ph);
     }
 
-    // 微信号
+    // WeChat ID
     if (item.wechatId) {
-      idText.textContent = "微信号 / WeChat ID: " + item.wechatId;
+      idText.textContent = "WeChat ID: " + item.wechatId;
       copyBtn.style.display = "";
       copyBtn.onclick = async () => {
         const ok = await copyText(item.wechatId);
@@ -795,7 +738,7 @@
     setOverlay(document.getElementById("wechatModal"), false);
   }
 
-  // ---------- 生成并下载 vCard (.vcf) ----------
+  // ---------- Generate and download vCard (.vcf) ----------
   function generateVCF() {
     const c = CARD_CONFIG.contact;
     const a = c.address || {};
@@ -827,33 +770,33 @@
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    // 延迟释放: Safari 在 click 同步回收 blob URL 可能导致下载失败
+    // Delayed release: revoking the blob URL synchronously after click can make downloads fail in Safari
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(t("toastSaved"));
   }
 
-  // ---------- 分享 / Share ----------
+  // ---------- Share ----------
   async function shareCard() {
     const shareData = {
       title: CARD_CONFIG.name,
       text: CARD_CONFIG.bio,
       url: location.href
     };
-    // 优先使用系统原生分享 (移动端体验最佳)
+    // Prefer the native system share sheet (best experience on mobile)
     if (navigator.share) {
       try {
         await navigator.share(shareData);
         return;
-      } catch (e) { /* 用户取消分享则回退到复制 */ }
+      } catch (e) { /* if the user cancels, fall back to copying */ }
     }
-    // 回退: 复制链接到剪贴板
+    // Fallback: copy the link to the clipboard
     const ok = await copyText(location.href);
     showToast(ok ? t("toastLinkCopied") : t("toastLinkFail"));
   }
 
-  // ---------- 分享 .vcf 名片文件 / Share the vCard file (Web Share Level 2) ----------
-  // iOS Safari / Android Chrome 支持直接分享文件 → 对方可通过 AirDrop / 微信等接收,
-  // 收到后点开即存入通讯录。不支持分享文件的浏览器回退为直接下载。
+  // ---------- Share the .vcf file (Web Share Level 2) ----------
+  // iOS Safari / Android Chrome can share files directly, so the recipient can get it via
+  // AirDrop etc. and tap to save it to contacts. Browsers that can't share files fall back to a download.
   async function shareVCF() {
     const vcf = generateVCF();
     const file = new File([vcf], getVcfFileName(), { type: "text/vcard" });
@@ -862,19 +805,19 @@
         await navigator.share({ files: [file], title: CARD_CONFIG.name });
         return;
       } catch (e) {
-        if (e && e.name === "AbortError") return; // 用户取消
+        if (e && e.name === "AbortError") return; // user cancelled
       }
     }
-    downloadVCF(); // 回退: 下载 .vcf
+    downloadVCF(); // fallback: download the .vcf
   }
 
-  // ---------- 二维码弹窗 / QR modal ----------
+  // ---------- QR modal ----------
   function openQrModal() {
     const overlay = document.getElementById("qrModal");
     const box = document.getElementById("qrCodeBox");
     box.innerHTML = "";
     if (typeof QRCode === "undefined") {
-      // CDN 加载失败时回退为复制链接
+      // If the CDN fails to load, fall back to copying the link
       copyText(location.href).then(ok => showToast(ok ? t("toastLinkCopied") : t("toastLinkFail")));
       return;
     }
@@ -891,34 +834,29 @@
     setOverlay(document.getElementById("qrModal"), false);
   }
 
-  // ---------- 初始化 / Init ----------
+  // ---------- Init ----------
   function init() {
     applyTheme();
     renderProfile();
     renderSocials();
-    applyI18n();      // 先设置界面语言, renderFooter 会用当前语言生成按钮文案
+    applyI18n();      // set UI text first; renderFooter generates button labels from it
     renderFooter();
 
     document.getElementById("saveContact").addEventListener("click", downloadVCF);
 
-    // 语言切换按钮 / Language toggle
-    document.getElementById("langToggle").addEventListener("click", () => {
-      setLang(LANG === "zh" ? "en" : "zh");
-    });
-
-    // 顶部安装提示: 仅移动端显示; 已安装到主屏幕(独立窗口模式)则不再提示
+    // Top install hint: mobile only; not shown once installed to the home screen (standalone mode)
     const hint = document.getElementById("installHint");
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches
-      || window.navigator.standalone === true;   // iOS Safari 添加到主屏幕后的标记
+      || window.navigator.standalone === true;   // flag set by iOS Safari after Add to Home Screen
     if (!isStandalone && window.matchMedia("(max-width: 520px)").matches) {
       requestAnimationFrame(() => requestAnimationFrame(() => hint.classList.add("show")));
       setTimeout(() => {
         hint.classList.add("hide");
-        setTimeout(() => { hint.style.display = "none"; }, 600); // 等淡出动画结束再移除
+        setTimeout(() => { hint.style.display = "none"; }, 600); // remove after the fade-out finishes
       }, 5000);
     }
 
-    // 关闭弹窗: 点击遮罩或关闭按钮
+    // Close modals: click the overlay or the close button
     document.getElementById("modalClose").addEventListener("click", closeWechatModal);
     document.getElementById("wechatModal").addEventListener("click", (e) => {
       if (e.target.id === "wechatModal") closeWechatModal();

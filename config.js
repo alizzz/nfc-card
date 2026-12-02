@@ -23,15 +23,13 @@ window.CARD_CONFIG = {
     title:       "Realtor @ Property Hub",
     phone:       "(941) 284-8365",
     email:       "info@almirarealty.com",
-    website:     "https://www.linkedin.com/in/hairuo-liu/",
+    website:     "https://www.almirarealty.com",
     address:     {}
   },
 
   socials: [
     { platform: "phone", url: "https://www.linkedin.com/in/alexander-liss/", label: "9412848365" },
-    { platform: "instagram", url: "https://www.instagram.com/liuhai.er/", label: "Instagram" },
-    { platform: "facebook", url: "https://www.facebook.com/94LiuHai", label: "Facebook" },
-    { platform: "mail", url: "alex@almirarealty.com", label: "Mail" },
+    { platform: "mail", url: "mailto:alex@almirarealty.com", label: "Mail" },
     { platform: "website", url: "#", label: "almirarealty.com" }
   ],
 
