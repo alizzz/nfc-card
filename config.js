@@ -27,11 +27,11 @@ window.CARD_CONFIG = {
     address:     {}
   },
 
-  socials: [
-    { platform: "phone", url: "#", label: "(941) 284 8365" },
-    { platform: "mail", url: "mailto:alex@almirarealty.com", label: "Mail" },
-    { platform: "website", url: "https://almirarealty.com", label: "almirarealty.com" }
-  ],
+  //socials: [
+  //  { platform: "phone", url: "#", label: "(941) 284 8365" },
+  //  { platform: "mail", url: "mailto:alex@almirarealty.com", label: "Mail" },
+  //  { platform: "website", url: "https://almirarealty.com", label: "almirarealty.com" }
+  //],
 
   footer: {
     showPhone: true,
