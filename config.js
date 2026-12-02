@@ -17,12 +17,12 @@ window.CARD_CONFIG = {
   },
 
   contact: {
-    firstName:   "Hairuo",
-    lastName:    "Liu",
+    firstName:   "Alexander",
+    lastName:    "Liss",
     organization:"Property Hub",
     title:       "Realtor",
-    phone:       "9412848365",
-    email:       "alex@almirarealty.com",
+    phone:       "(941) 284-8365",
+    email:       "info@almirarealty.com",
     website:     "https://www.linkedin.com/in/hairuo-liu/",
     address:     {}
   },
