@@ -2,7 +2,7 @@
 window.CARD_CONFIG = {
   name: "Alexander Liss",
   title: "Realtor ",
-  bio: "Buy, Sell, Invest | Honest guidance. Investor Friendly | 941-284 8365 | alex@almirarealty.com",
+  bio: "Buy, Sell, Invest | Honest guidance. Investor Friendly",
 
   avatar: {
     type: "image",
